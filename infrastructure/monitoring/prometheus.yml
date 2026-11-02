@@ -1,0 +1,65 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: 'api-gateway'
+    static_configs:
+      - targets: ['api-gateway:5000']
+    metrics_path: '/health'
+
+  - job_name: 'auth-service'
+    static_configs:
+      - targets: ['auth-service:5001']
+    metrics_path: '/health'
+
+  - job_name: 'user-service'
+    static_configs:
+      - targets: ['user-service:5002']
+    metrics_path: '/health'
+
+  - job_name: 'expense-service'
+    static_configs:
+      - targets: ['expense-service:5003']
+    metrics_path: '/health'
+
+  - job_name: 'income-service'
+    static_configs:
+      - targets: ['income-service:5004']
+    metrics_path: '/health'
+
+  - job_name: 'budget-service'
+    static_configs:
+      - targets: ['budget-service:5005']
+    metrics_path: '/health'
+
+  - job_name: 'goals-service'
+    static_configs:
+      - targets: ['goals-service:5006']
+    metrics_path: '/health'
+
+  - job_name: 'analytics-service'
+    static_configs:
+      - targets: ['analytics-service:5007']
+    metrics_path: '/health'
+
+  - job_name: 'ai-service'
+    static_configs:
+      - targets: ['ai-service:5008']
+    metrics_path: '/health'
+
+  - job_name: 'receipt-service'
+    static_configs:
+      - targets: ['receipt-service:5009']
+    metrics_path: '/health'
+
+  - job_name: 'achievement-service'
+    static_configs:
+      - targets: ['achievement-service:5010']
+    metrics_path: '/health'
+
+  - job_name: 'notification-service'
+    static_configs:
+      - targets: ['notification-service:5011']
+    metrics_path: '/health'
+

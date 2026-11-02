@@ -1,0 +1,58 @@
+global:
+  environment: production
+  domain: smart-expense.example.com
+  ecrRegistry: 123456789012.dkr.ecr.us-east-1.amazonaws.com/smart-expense
+
+gateway:
+  replicaCount: 3
+  image:
+    repository: api-gateway
+    tag: latest
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  autoscaling:
+    enabled: true
+    minReplicas: 3
+    maxReplicas: 15
+    targetCPUUtilizationPercentage: 65
+
+services:
+  auth:
+    port: 5001
+    replicas: 2
+  user:
+    port: 5002
+    replicas: 2
+  expense:
+    port: 5003
+    replicas: 3
+  income:
+    port: 5004
+    replicas: 2
+  budget:
+    port: 5005
+    replicas: 2
+  goals:
+    port: 5006
+    replicas: 2
+  analytics:
+    port: 5007
+    replicas: 2
+  ai:
+    port: 5008
+    replicas: 2
+  receipt:
+    port: 5009
+    replicas: 2
+  achievement:
+    port: 5010
+    replicas: 2
+  notification:
+    port: 5011
+    replicas: 2
+

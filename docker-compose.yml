@@ -1,0 +1,387 @@
+version: '3.8'
+
+networks:
+  smart-expense-net:
+    driver: bridge
+
+volumes:
+  mongodb_data:
+  redis_data:
+  rabbitmq_data:
+  prometheus_data:
+  grafana_data:
+
+services:
+  # Infrastructure: MongoDB
+  mongodb:
+    image: mongo:7.0
+    container_name: smart-expense-mongodb
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongodb_data:/data/db
+    networks:
+      - smart-expense-net
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Infrastructure: Redis
+  redis:
+    image: redis:7.2-alpine
+    container_name: smart-expense-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    networks:
+      - smart-expense-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Infrastructure: RabbitMQ
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: smart-expense-rabbitmq
+    restart: unless-stopped
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    networks:
+      - smart-expense-net
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile
+    container_name: smart-expense-gateway
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      - PORT=5000
+      - NODE_ENV=production
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - REDIS_URL=redis://redis:6379
+      - AUTH_SERVICE_URL=http://auth-service:5001
+      - USER_SERVICE_URL=http://user-service:5002
+      - EXPENSE_SERVICE_URL=http://expense-service:5003
+      - INCOME_SERVICE_URL=http://income-service:5004
+      - BUDGET_SERVICE_URL=http://budget-service:5005
+      - GOALS_SERVICE_URL=http://goals-service:5006
+      - ANALYTICS_SERVICE_URL=http://analytics-service:5007
+      - AI_SERVICE_URL=http://ai-service:5008
+      - RECEIPT_SERVICE_URL=http://receipt-service:5009
+      - ACHIEVEMENT_SERVICE_URL=http://achievement-service:5010
+      - NOTIFICATION_SERVICE_URL=http://notification-service:5011
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Auth
+  auth-service:
+    build:
+      context: .
+      dockerfile: services/auth-service/Dockerfile
+    container_name: smart-expense-auth
+    restart: unless-stopped
+    ports:
+      - "5001:5001"
+    environment:
+      - PORT=5001
+      - NODE_ENV=production
+      - AUTH_MONGODB_URI=mongodb://mongodb:27017/set_auth
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: User
+  user-service:
+    build:
+      context: .
+      dockerfile: services/user-service/Dockerfile
+    container_name: smart-expense-user
+    restart: unless-stopped
+    ports:
+      - "5002:5002"
+    environment:
+      - PORT=5002
+      - NODE_ENV=production
+      - USER_MONGODB_URI=mongodb://mongodb:27017/set_users
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - EXPENSE_SERVICE_URL=http://expense-service:5003
+      - BUDGET_SERVICE_URL=http://budget-service:5005
+      - GOALS_SERVICE_URL=http://goals-service:5006
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Expense
+  expense-service:
+    build:
+      context: .
+      dockerfile: services/expense-service/Dockerfile
+    container_name: smart-expense-expense
+    restart: unless-stopped
+    ports:
+      - "5003:5003"
+    environment:
+      - PORT=5003
+      - NODE_ENV=production
+      - EXPENSE_MONGODB_URI=mongodb://mongodb:27017/set_expenses
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Income
+  income-service:
+    build:
+      context: .
+      dockerfile: services/income-service/Dockerfile
+    container_name: smart-expense-income
+    restart: unless-stopped
+    ports:
+      - "5004:5004"
+    environment:
+      - PORT=5004
+      - NODE_ENV=production
+      - INCOME_MONGODB_URI=mongodb://mongodb:27017/set_income
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Budget
+  budget-service:
+    build:
+      context: .
+      dockerfile: services/budget-service/Dockerfile
+    container_name: smart-expense-budget
+    restart: unless-stopped
+    ports:
+      - "5005:5005"
+    environment:
+      - PORT=5005
+      - NODE_ENV=production
+      - BUDGET_MONGODB_URI=mongodb://mongodb:27017/set_budgets
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - EXPENSE_SERVICE_URL=http://expense-service:5003
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Goals
+  goals-service:
+    build:
+      context: .
+      dockerfile: services/goals-service/Dockerfile
+    container_name: smart-expense-goals
+    restart: unless-stopped
+    ports:
+      - "5006:5006"
+    environment:
+      - PORT=5006
+      - NODE_ENV=production
+      - GOALS_MONGODB_URI=mongodb://mongodb:27017/set_goals
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Analytics
+  analytics-service:
+    build:
+      context: .
+      dockerfile: services/analytics-service/Dockerfile
+    container_name: smart-expense-analytics
+    restart: unless-stopped
+    ports:
+      - "5007:5007"
+    environment:
+      - PORT=5007
+      - NODE_ENV=production
+      - ANALYTICS_MONGODB_URI=mongodb://mongodb:27017/set_analytics
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - REDIS_URL=redis://redis:6379
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+      - EXPENSE_SERVICE_URL=http://expense-service:5003
+      - INCOME_SERVICE_URL=http://income-service:5004
+      - BUDGET_SERVICE_URL=http://budget-service:5005
+      - GOALS_SERVICE_URL=http://goals-service:5006
+      - ACHIEVEMENT_SERVICE_URL=http://achievement-service:5010
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: AI Assistant
+  ai-service:
+    build:
+      context: .
+      dockerfile: services/ai-service/Dockerfile
+    container_name: smart-expense-ai
+    restart: unless-stopped
+    ports:
+      - "5008:5008"
+    environment:
+      - PORT=5008
+      - NODE_ENV=production
+      - AI_MONGODB_URI=mongodb://mongodb:27017/set_ai
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - GROQ_API_KEY=${GROQ_API_KEY:-}
+      - EXPENSE_SERVICE_URL=http://expense-service:5003
+      - INCOME_SERVICE_URL=http://income-service:5004
+      - BUDGET_SERVICE_URL=http://budget-service:5005
+      - GOALS_SERVICE_URL=http://goals-service:5006
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Receipt / OCR
+  receipt-service:
+    build:
+      context: .
+      dockerfile: services/receipt-service/Dockerfile
+    container_name: smart-expense-receipt
+    restart: unless-stopped
+    ports:
+      - "5009:5009"
+    environment:
+      - PORT=5009
+      - NODE_ENV=production
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Achievements
+  achievement-service:
+    build:
+      context: .
+      dockerfile: services/achievement-service/Dockerfile
+    container_name: smart-expense-achievement
+    restart: unless-stopped
+    ports:
+      - "5010:5010"
+    environment:
+      - PORT=5010
+      - NODE_ENV=production
+      - ACHIEVEMENT_MONGODB_URI=mongodb://mongodb:27017/set_achievements
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Microservice: Notifications
+  notification-service:
+    build:
+      context: .
+      dockerfile: services/notification-service/Dockerfile
+    container_name: smart-expense-notification
+    restart: unless-stopped
+    ports:
+      - "5011:5011"
+    environment:
+      - PORT=5011
+      - NODE_ENV=production
+      - NOTIFICATION_MONGODB_URI=mongodb://mongodb:27017/set_notifications
+      - JWT_SECRET=smart_expense_tracker_jwt_secret_key_prod_2026_at_least_32_characters_long
+      - RABBITMQ_URL=amqp://rabbitmq:5672
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    networks:
+      - smart-expense-net
+
+  # Monitoring: Prometheus
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: smart-expense-prometheus
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus_data:/prometheus
+    networks:
+      - smart-expense-net
+
+  # Monitoring: Grafana
+  grafana:
+    image: grafana/grafana:10.4.0
+    container_name: smart-expense-grafana
+    restart: unless-stopped
+    ports:
+      - "3001:3000"
+    volumes:
+      - grafana_data:/var/lib/grafana
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+    depends_on:
+      - prometheus
+    networks:
+      - smart-expense-net
+

@@ -1,0 +1,100 @@
+version: '3.8'
+
+# Development overrides for smart expense tracker
+services:
+  api-gateway:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./api-gateway:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  auth-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/auth-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  user-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/user-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  expense-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/expense-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  income-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/income-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  budget-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/budget-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  goals-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/goals-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  analytics-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/analytics-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  ai-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/ai-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  receipt-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/receipt-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  achievement-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/achievement-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+
+  notification-service:
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./services/notification-service:/app
+      - ./shared:/shared
+    command: ["npm", "run", "dev"]
+

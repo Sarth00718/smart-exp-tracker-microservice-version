@@ -1,0 +1,9 @@
+apiVersion: v2
+name: smart-expense-chart
+description: Helm chart for Smart Expense Tracker Microservices on AWS EKS
+type: application
+version: 1.0.0
+appVersion: "3.0.0"
+maintainers:
+  - name: DevOps Architecture Team
+

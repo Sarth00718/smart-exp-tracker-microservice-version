@@ -1,0 +1,12 @@
+{
+  "name": "@smart-expense/shared",
+  "version": "1.0.0",
+  "description": "Shared utilities, middleware, and constants for Smart Expense Tracker microservices",
+  "type": "module",
+  "main": "index.js",
+  "dependencies": {
+    "amqplib": "^0.10.4",
+    "ioredis": "^5.4.1",
+    "jsonwebtoken": "^9.0.2"
+  }
+}
