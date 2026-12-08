@@ -149,10 +149,24 @@ export const getSummary = async (req, res, next) => {
     const total = items.reduce((sum, inc) => sum + inc.amount, 0);
     const count = items.length;
     const average = count > 0 ? total / count : 0;
+
+    const now = new Date();
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+    const endOfMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0, 23, 59, 59, 999);
+    const thisMonthItems = await Income.find({
+      userId: req.userId,
+      date: { $gte: startOfMonth, $lte: endOfMonth }
+    });
+    const thisMonthTotal = thisMonthItems.reduce((sum, inc) => sum + inc.amount, 0);
+    const sources = await Income.distinct('source', { userId: req.userId });
+
     res.json({
       total: Math.round(total * 100) / 100,
+      total_income: Math.round(total * 100) / 100,
+      this_month: Math.round(thisMonthTotal * 100) / 100,
       count,
-      average: Math.round(average * 100) / 100
+      average: Math.round(average * 100) / 100,
+      sources: sources || []
     });
   } catch (error) {
     next(error);

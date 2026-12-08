@@ -29,6 +29,7 @@ app.get('/health', (req, res) => {
 
 app.use('/api/users', userRoutes);
 app.use('/users', userRoutes);
+app.use('/', userRoutes);
 
 app.use(errorHandler);
 

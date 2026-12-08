@@ -2,6 +2,21 @@ import axios from 'axios';
 import UserProfile from '../models/UserProfile.js';
 import { config } from '../config/env.js';
 
+export const getProfile = async (req, res, next) => {
+  try {
+    let profile = await UserProfile.findOne({ userId: req.userId });
+    if (!profile) {
+      profile = await UserProfile.create({
+        userId: req.userId,
+        email: req.user?.email || `user_${req.userId}@example.com`
+      });
+    }
+    res.json({ success: true, profile });
+  } catch (error) {
+    next(error);
+  }
+};
+
 export const getProfileStats = async (req, res, next) => {
   try {
     const headers = { 'x-user-id': req.userId, Authorization: req.headers['authorization'] };
@@ -92,6 +107,49 @@ export const updatePreferences = async (req, res, next) => {
     res.json({
       success: true,
       preferences: profile.preferences
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getCategories = async (req, res, next) => {
+  try {
+    let profile = await UserProfile.findOne({ userId: req.userId });
+    if (!profile) {
+      profile = await UserProfile.create({
+        userId: req.userId,
+        email: req.user?.email || `user_${req.userId}@example.com`
+      });
+    }
+
+    res.json({
+      success: true,
+      categories: profile.categories || { expense: [], income: [] }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const updateCategories = async (req, res, next) => {
+  try {
+    const { expense, income } = req.body;
+
+    const updateData = {};
+    if (expense) updateData['categories.expense'] = expense;
+    if (income) updateData['categories.income'] = income;
+
+    const profile = await UserProfile.findOneAndUpdate(
+      { userId: req.userId },
+      { $set: updateData },
+      { new: true, upsert: true }
+    );
+
+    res.json({
+      success: true,
+      message: 'Categories updated successfully',
+      categories: profile.categories
     });
   } catch (error) {
     next(error);

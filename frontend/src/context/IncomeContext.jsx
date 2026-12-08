@@ -50,6 +50,7 @@ export const IncomeProvider = ({ children }) => {
 
   const addIncome = async (incomeData) => {
     const tempId = `temp-${Date.now()}`
+    const optimisticIncome = { ...incomeData, _id: tempId }
     setIncome(prev => [optimisticIncome, ...prev])
     
     try {

@@ -41,16 +41,16 @@ const KPICard = ({ title, value, icon: Icon, color, delay, subtitle }) => (
     initial={{ opacity: 0, y: 20 }}
     animate={{ opacity: 1, y: 0 }}
     transition={{ delay, duration: 0.4 }}
-    className="rounded-xl border bg-card text-card-foreground shadow-sm p-4 sm:p-6 hover:shadow-md transition-all duration-200"
+    className="rounded-xl border bg-card text-card-foreground shadow-sm p-2.5 sm:p-3 hover:shadow-md transition-all duration-200"
   >
-    <div className="flex items-start justify-between mb-3">
-      <p className="text-sm font-medium text-muted-foreground">{title}</p>
-      <div className={`w-10 h-10 rounded-xl ${colorMap[color]?.bg || 'bg-muted'} flex items-center justify-center`}>
-        <Icon className={`w-5 h-5 ${colorMap[color]?.text || 'text-muted-foreground'}`} />
+    <div className="flex items-start justify-between mb-1.5">
+      <p className="text-xs font-medium text-muted-foreground">{title}</p>
+      <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg ${colorMap[color]?.bg || 'bg-muted'} flex items-center justify-center shrink-0`}>
+        <Icon className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${colorMap[color]?.text || 'text-muted-foreground'}`} />
       </div>
     </div>
-    <p className="text-2xl font-bold text-foreground tabular-nums tracking-tight">{value}</p>
-    {subtitle && <p className="text-xs text-muted-foreground mt-1">{subtitle}</p>}
+    <p className="text-base sm:text-lg font-bold text-foreground tabular-nums tracking-tight">{value}</p>
+    {subtitle && <p className="text-[10px] text-muted-foreground mt-0.5">{subtitle}</p>}
   </motion.div>
 )
 
@@ -179,15 +179,15 @@ const DashboardHome = () => {
   return (
     <CommonPageContainer>
       <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-2">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-1.5">
           <div>
-            <h1 className="text-2xl sm:text-3xl font-bold text-foreground tracking-tight">Welcome back!</h1>
-            <p className="text-muted-foreground text-sm sm:text-base mt-1">Here's your financial overview for today</p>
+            <h1 className="text-xl sm:text-2xl font-bold text-foreground tracking-tight">Welcome back!</h1>
+            <p className="text-muted-foreground text-xs sm:text-sm mt-0.5">Here's your financial overview for today</p>
           </div>
         </div>
       </motion.div>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3 max-w-2xl lg:max-w-3xl">
         <KPICard title="Total Income" value={`₹${dashStats.totalIncome.toFixed(2)}`} icon={TrendingUp} color="green" delay={0.1} />
         <KPICard title="Total Expenses" value={`₹${dashStats.totalExpenses.toFixed(2)}`} icon={TrendingDown} color="red" delay={0.15} />
         <KPICard title="Net Balance" value={`₹${dashStats.netBalance.toFixed(2)}`} icon={Wallet} color={dashStats.netBalance >= 0 ? 'blue' : 'orange'} delay={0.2} subtitle={dashStats.netBalance >= 0 ? 'Positive balance' : 'Negative balance'} />

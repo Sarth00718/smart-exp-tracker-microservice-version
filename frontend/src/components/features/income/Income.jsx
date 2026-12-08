@@ -134,19 +134,19 @@ const Income = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6">
           <StatCard
             title="Total Income"
-            value={`₹${summary.total_income.toFixed(2)}`}
+            value={`₹${(Number(summary.total_income ?? summary.total ?? 0)).toFixed(2)}`}
             icon={TrendingUp}
             color="green"
           />
           <StatCard
             title="This Month"
-            value={`₹${summary.this_month.toFixed(2)}`}
+            value={`₹${(Number(summary.this_month ?? 0)).toFixed(2)}`}
             icon={Calendar}
             color="blue"
           />
           <StatCard
             title="Income Sources"
-            value={summary.sources.length}
+            value={summary.sources?.length ?? summary.count ?? 0}
             icon={DollarSign}
             color="purple"
           />

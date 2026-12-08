@@ -40,6 +40,26 @@ function buildWelcomeMessage(expenses, income) {
 }
 
 function parseInline(text) {
+  if (text === null || text === undefined) return ''
+  if (typeof text !== 'string') {
+    if (Array.isArray(text)) {
+      return text.map(item => {
+        if (typeof item === 'string') return `<p class="mb-1">${parseInline(item)}</p>`
+        if (item && typeof item === 'object') {
+          const title = item.title ? `<strong>${parseInline(String(item.title))}:</strong> ` : ''
+          const desc = item.description || item.text || JSON.stringify(item)
+          return `<p class="mb-1">${title}${parseInline(String(desc))}</p>`
+        }
+        return `<p class="mb-1">${parseInline(String(item))}</p>`
+      }).join('')
+    }
+    if (typeof text === 'object') {
+      const title = text.title ? `<strong>${parseInline(String(text.title))}:</strong> ` : ''
+      const desc = text.description || text.text || JSON.stringify(text)
+      return `${title}${parseInline(String(desc))}`
+    }
+    text = String(text)
+  }
   return text
     .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*]+)\*/g, '<em>$1</em>')
@@ -248,7 +268,7 @@ function InsightsPanel({ expenses, income, tabContent, loading, onRefresh, onBud
 
 function Bubble({ msg }) {
   const isUser = msg.role === 'user'
-  const lines = (msg.content || '').split('\n')
+  const lines = (typeof msg?.content === 'string' ? msg.content : (msg?.content ? JSON.stringify(msg.content) : '')).split('\n')
 
   return (
     <div className={`flex gap-3 ${isUser ? 'flex-row-reverse' : ''} animate-fadeIn`}>
@@ -508,11 +528,24 @@ export default function AIAssistant() {
     } catch (_) { }
   }
 
+  const formatSuggestionData = (data) => {
+    if (!data) return ''
+    if (typeof data === 'string') return data
+    if (Array.isArray(data)) {
+      return data.map(s => {
+        if (typeof s === 'string') return `• ${s}`
+        if (s.title && s.description) return `**${s.title}**: ${s.description}`
+        return `• ${s.description || s.text || JSON.stringify(s)}`
+      }).join('\n\n')
+    }
+    return String(data)
+  }
+
   const loadSuggestions = async () => {
     setInsightsLoading(true)
     try {
       const r = await api.get('/ai/suggestions?type=general')
-      setTabContent(p => ({ ...p, general: r.data.suggestions || '' }))
+      setTabContent(p => ({ ...p, general: formatSuggestionData(r.data.suggestions) }))
     } catch (_) { }
     finally { setInsightsLoading(false) }
   }
@@ -521,7 +554,7 @@ export default function AIAssistant() {
     setInsightsLoading(true)
     try {
       const r = await api.get('/ai/suggestions?type=budget')
-      setTabContent(p => ({ ...p, budget: r.data.suggestions || '' }))
+      setTabContent(p => ({ ...p, budget: formatSuggestionData(r.data.suggestions) }))
     } catch (_) { }
     finally { setInsightsLoading(false) }
   }
@@ -530,7 +563,7 @@ export default function AIAssistant() {
     setInsightsLoading(true)
     try {
       const r = await api.get('/ai/suggestions?type=forecast')
-      setTabContent(p => ({ ...p, forecast: r.data.suggestions || '' }))
+      setTabContent(p => ({ ...p, forecast: formatSuggestionData(r.data.suggestions) }))
     } catch (_) { }
     finally { setInsightsLoading(false) }
   }

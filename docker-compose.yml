@@ -1,5 +1,3 @@
-version: '3.8'
-
 networks:
   smart-expense-net:
     driver: bridge

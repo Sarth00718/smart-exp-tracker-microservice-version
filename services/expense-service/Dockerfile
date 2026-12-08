@@ -1,7 +1,7 @@
 FROM node:20-alpine AS builder
 WORKDIR /app
 COPY services/expense-service/package*.json ./
-RUN npm ci --only=production
+RUN if [ -f package-lock.json ]; then npm ci --omit=dev; else npm install --omit=dev; fi
 
 FROM node:20-alpine AS runner
 WORKDIR /app
@@ -11,6 +11,7 @@ RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001
 COPY --from=builder --chown=nodejs:nodejs /app/node_modules ./node_modules
 COPY --chown=nodejs:nodejs services/expense-service/ ./
 COPY --chown=nodejs:nodejs shared/ ../shared/
+RUN ln -s /app/node_modules /node_modules
 
 USER nodejs
 EXPOSE 5003
